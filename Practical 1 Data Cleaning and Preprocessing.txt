@@ -1,0 +1,63 @@
+# Experiment 1: Data Cleaning and Preprocessing using Pandas and NumPy
+import pandas as pd
+import numpy as np
+
+pd.set_option('display.width', 100)
+pd.set_option('display.max_columns', 10)
+
+# Load dataset
+df = pd.read_csv('employee_raw_data.csv')
+
+print('\nMissing values in each column:')
+print(df.isnull().sum())
+print('\nDuplicate rows:', df.duplicated().sum())
+
+# Remove duplicate rows
+df = df.drop_duplicates()
+print('Duplicate rows after removal:', df.duplicated().sum())
+
+# Fill missing values (median for numbers, mode for text)
+df['Salary'] = pd.to_numeric(df['Salary'], errors='coerce')
+df['Age'] = df['Age'].fillna(df['Age'].median())
+df['Salary'] = df['Salary'].fillna(df['Salary'].median())
+df['Gender'] = df['Gender'].fillna(df['Gender'].mode()[0])
+df['Department'] = df['Department'].fillna(df['Department'].mode()[0])
+
+print('\nMissing values after treatment:')
+print(df.isnull().sum())
+
+# Standardize text values
+df['Name'] = df['Name'].str.strip()
+df['Gender'] = df['Gender'].str.strip().str.upper().replace(
+    {'MALE': 'Male', 'M': 'Male', 'FEMALE': 'Female', 'F': 'Female'})
+df['Department'] = df['Department'].str.strip().str.upper()
+
+print('\nUnique Gender values    :', df['Gender'].unique())
+print('Unique Department values:', df['Department'].unique())
+
+# Convert data types
+df['JoiningDate'] = pd.to_datetime(df['JoiningDate'], errors='coerce', format='mixed')
+df['Age'] = df['Age'].astype(int)
+print('\nUpdated data types:')
+print(df.dtypes)
+
+# Outlier treatment on Age using the IQR method (capping)
+Q1 = df['Age'].quantile(0.25)
+Q3 = df['Age'].quantile(0.75)
+IQR = Q3 - Q1
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+
+print('\nLower bound:', lower_bound, ' Upper bound:', upper_bound)
+print('Outliers in Age:', ((df['Age'] < lower_bound) | (df['Age'] > upper_bound)).sum())
+df['Age'] = np.clip(df['Age'], lower_bound, upper_bound)
+
+# One-hot encoding of categorical columns
+df_encoded = pd.get_dummies(df, columns=['Gender', 'Department'], drop_first=True)
+
+# Min-Max normalization of Salary
+df_encoded['Salary_Normalized'] = (
+    (df_encoded['Salary'] - df_encoded['Salary'].min()) /
+    (df_encoded['Salary'].max() - df_encoded['Salary'].min()))
+
+print('\nFinal cleaned dataset shape:', df_encoded.shape)
