@@ -1,0 +1,86 @@
+DATA MINING & WAREHOUSING – PRACTICAL 2
+Perform ETL using Pentaho Data Integration (PDI / Kettle)
+
+NOTE:
+This practical is mainly performed through the Pentaho Spoon graphical interface.
+The lab manual provides a source CSV, target-table SQL, and the GUI steps rather than
+a standalone Python/Java program.
+
+============================================================
+A) SOURCE FILE: employee.csv
+============================================================
+
+Emp_ID,Emp_Name,Department,Salary,City
+101,Amit,IT,45000,Pune
+102,Neha,HR,35000,Mumbai
+103,Rahul,IT,55000,Pune
+104,Priya,Finance,40000,Nashik
+105,John,IT,60000,Mumbai
+106,Sneha,HR,30000,Pune
+
+Save the above data in a file named employee.csv.
+
+============================================================
+B) CREATE TARGET DATABASE AND TABLE IN MYSQL
+============================================================
+
+CREATE DATABASE ETL_Database;
+
+USE ETL_Database;
+
+CREATE TABLE Employee (
+    Emp_ID INT PRIMARY KEY,
+    Emp_Name VARCHAR(50),
+    Department VARCHAR(30),
+    Salary DECIMAL(10,2),
+    City VARCHAR(30)
+);
+
+============================================================
+C) PENTAHO SPOON – GUI STEPS
+============================================================
+
+STEP 1 – EXTRACT
+1. Open Pentaho Spoon.
+2. Create a new transformation.
+3. Drag and drop the CSV File Input step.
+4. Select the employee.csv file.
+5. Specify the field names and data types.
+6. Preview the extracted records.
+
+STEP 2 – TRANSFORM
+1. Add the Select Values step to select required columns.
+2. Add the Filter Rows step.
+3. Configure the condition:
+
+   Salary > 40000
+
+4. Connect the TRUE output of Filter Rows to the next step.
+
+STEP 3 – LOAD
+1. Add the Table Output step.
+2. Configure the MySQL database connection.
+3. Select the target table named Employee.
+4. Map the required fields.
+5. Execute the transformation to load the records.
+
+============================================================
+D) VERIFY THE LOADED DATA IN MYSQL
+============================================================
+
+USE ETL_Database;
+
+SELECT * FROM Employee;
+
+EXPECTED OUTPUT
+(Only employees with Salary greater than 40000)
+
+Emp_ID  Emp_Name  Department  Salary  City
+101     Amit      IT          45000   Pune
+103     Rahul     IT          55000   Pune
+105     John      IT          60000   Mumbai
+
+ETL means:
+Extract – Read data from the CSV source.
+Transform – Select/filter the required records.
+Load – Insert transformed records into the MySQL Employee table.
